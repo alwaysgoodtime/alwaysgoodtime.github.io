@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../consts';
+import { getPublishedPosts, getPostUrl, getPostSlug, getTagUrl, formatDate, readingTime } from '../lib/posts';
+import { render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post) => ({
+    params: { slug: getPostSlug(post) },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const all = await getPublishedPosts();
+const idx = all.findIndex((p) => p.id === post.id);
+const prev = idx < all.length - 1 ? all[idx + 1] : null; // older
+const next = idx > 0 ? all[idx - 1] : null; // newer
+const pageTitle = `${post.data.title} | ${SITE.title}`;
+---
+<BaseLayout title={pageTitle} description={post.data.description || post.data.title}>
+  <article class="post-single">
+    <header class="post-header">
+      <h1 class="post-title">{post.data.title}</h1>
+      <div class="post-meta">
+        <span>{formatDate(post.data.date)}</span>
+        <span>{readingTime(post.body)} 分钟阅读</span>
+      </div>
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <footer class="post-footer">
+      {post.data.tags?.length > 0 && (
+        <div class="post-tags" aria-label="标签">
+          {post.data.tags.map((tag) => (
+            <a class="tag-pill" href={getTagUrl(tag)}>{tag}</a>
+          ))}
+        </div>
+      )}
+
+      {(prev || next) && (
+        <nav class="post-nav" aria-label="文章导航">
+          {prev ? (
+            <a href={getPostUrl(prev)}>
+              <span class="post-nav-label">上一篇</span>
+              {prev.data.title}
+            </a>
+          ) : <span />}
+          {next ? (
+            <a class="next" href={getPostUrl(next)}>
+              <span class="post-nav-label">下一篇</span>
+              {next.data.title}
+            </a>
+          ) : <span />}
+        </nav>
+      )}
+    </footer>
+  </article>
+</BaseLayout>

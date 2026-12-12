@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../consts';
+import { getPublishedPosts, getPostUrl, formatDate, excerptFromBody, readingTime } from '../lib/posts';
+
+const posts = await getPublishedPosts();
+const pageSize = SITE.pageSize;
+const totalPages = Math.max(1, Math.ceil(posts.length / pageSize));
+const pagePosts = posts.slice(0, pageSize);
+---
+<BaseLayout title={SITE.seoTitle} description={SITE.description}>
+  <section class="home-intro">
+    <p>{SITE.intro}</p>
+    <div class="social">
+      <a href={SITE.github} target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+          <path d="M12 2C6.477 2 2 6.59 2 12.253c0 4.515 2.865 8.342 6.839 9.693.5.095.682-.221.682-.492 0-.242-.009-.885-.014-1.737-2.782.62-3.369-1.37-3.369-1.37-.455-1.185-1.11-1.5-1.11-1.5-.908-.637.069-.624.069-.624 1.003.072 1.531 1.056 1.531 1.056.892 1.566 2.341 1.114 2.91.852.091-.662.35-1.114.636-1.37-2.22-.259-4.555-1.139-4.555-5.07 0-1.12.39-2.036 1.03-2.754-.103-.26-.447-1.303.098-2.716 0 0 .84-.275 2.75 1.052A9.38 9.38 0 0 1 12 7.96c.85.004 1.705.118 2.504.346 1.909-1.327 2.748-1.052 2.748-1.052.546 1.413.202 2.456.1 2.716.64.718 1.028 1.634 1.028 2.754 0 3.941-2.339 4.808-4.566 5.062.359.318.679.944.679 1.902 0 1.373-.012 2.48-.012 2.818 0 .273.18.59.688.49C19.138 20.592 22 16.767 22 12.253 22 6.59 17.523 2 12 2Z"/>
+        </svg>
+      </a>
+      <a href={`mailto:${SITE.email}`} aria-label="邮箱" title="邮箱">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M4 6h16v12H4z"></path>
+          <path d="m22 7-9.4 6.5a1 1 0 0 1-1.2 0L2 7"></path>
+        </svg>
+      </a>
+      <a href="/feed.xml" aria-label="RSS" title="RSS">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+          <path d="M6.18 17.82a1.64 1.64 0 1 0 0-3.28 1.64 1.64 0 0 0 0 3.28ZM4 4.44v2.83a12.73 12.73 0 0 1 12.73 12.73h2.83A15.56 15.56 0 0 0 4 4.44Zm0 5.66v2.83a7.07 7.07 0 0 1 7.07 7.07h2.83A9.9 9.9 0 0 0 4 10.1Z"/>
+        </svg>
+      </a>
+    </div>
+  </section>
+
+  <ul class="post-list">
+    {pagePosts.map((post) => (
+      <li class="post-entry">
+        <a class="entry-link" href={getPostUrl(post)}>
+          <h2 class="entry-title">{post.data.title}</h2>
+          <p class="entry-summary">{post.data.description || excerptFromBody(post.body, 220)}</p>
+        </a>
+        <div class="entry-meta">
+          <span>{formatDate(post.data.date)}</span>
+          <span>{readingTime(post.body)} 分钟阅读</span>
+        </div>
+      </li>
+    ))}
+  </ul>
+
+  {totalPages > 1 && (
+    <nav class="pagination" aria-label="分页">
+      <span></span>
+      <a href="/page/2/">下一页 »</a>
+    </nav>
+  )}
+</BaseLayout>

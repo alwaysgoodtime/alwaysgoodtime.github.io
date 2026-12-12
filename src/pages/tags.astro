@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../consts';
+import { getPublishedPosts, getAllTags, getTagUrl } from '../lib/posts';
+
+const posts = await getPublishedPosts();
+const tags = Array.from(getAllTags(posts).entries()).sort((a, b) => a[0].localeCompare(b[0], 'zh-CN'));
+---
+<BaseLayout title={`标签 | ${SITE.title}`} description="标签">
+  <div class="page-header">
+    <h1 class="page-title">标签</h1>
+  </div>
+
+  <div class="tags-list">
+    {tags.map(([tag, list]) => (
+      <a class="tag-chip" href={getTagUrl(tag)}>
+        <span class="tag-chip-name">{tag}</span>
+        <span class="tag-chip-count">{list.length}</span>
+      </a>
+    ))}
+  </div>
+</BaseLayout>

@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../consts';
+import { getPublishedPosts, getAllTags, getPostUrl, getTagSlug, formatDate, readingTime, excerptFromBody } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const tags = getAllTags(posts);
+  return Array.from(tags.entries()).map(([tag, list]) => ({
+    params: { tag: getTagSlug(tag) },
+    props: { tag, posts: list },
+  }));
+}
+
+const { tag, posts } = Astro.props;
+---
+<BaseLayout title={`${tag} | ${SITE.title}`} description={`${tag} 标签下的文章`}>
+  <div class="page-header tag-page-header">
+    <a class="back-link" href="/tags/">← 所有标签</a>
+    <h1 class="page-title">{tag}</h1>
+  </div>
+
+  <ul class="post-list">
+    {posts.map((post) => (
+      <li class="post-entry">
+        <a class="entry-link" href={getPostUrl(post)}>
+          <h2 class="entry-title">{post.data.title}</h2>
+          <p class="entry-summary">{post.data.description || excerptFromBody(post.body, 220)}</p>
+        </a>
+        <div class="entry-meta">
+          <span>{formatDate(post.data.date)}</span>
+          <span>{readingTime(post.body)} 分钟阅读</span>
+        </div>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>

@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../consts';
+import { getPublishedPosts, getPostUrl, formatDate, excerptFromBody, readingTime } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const pageSize = SITE.pageSize;
+  const totalPages = Math.max(1, Math.ceil(posts.length / pageSize));
+  return Array.from({ length: totalPages - 1 }, (_, i) => {
+    const pageNum = i + 2;
+    const start = (pageNum - 1) * pageSize;
+    return {
+      params: { page: String(pageNum) },
+      props: { pageNum, totalPages, posts: posts.slice(start, start + pageSize) },
+    };
+  });
+}
+
+const { pageNum, totalPages, posts } = Astro.props;
+const older = pageNum < totalPages ? `/page/${pageNum + 1}/` : null;
+const newer = pageNum === 2 ? '/' : `/page/${pageNum - 1}/`;
+---
+<BaseLayout title={`${SITE.title} - 第 ${pageNum} 页`} description={SITE.description}>
+  <ul class="post-list">
+    {posts.map((post) => (
+      <li class="post-entry">
+        <a class="entry-link" href={getPostUrl(post)}>
+          <h2 class="entry-title">{post.data.title}</h2>
+          <p class="entry-summary">{post.data.description || excerptFromBody(post.body, 220)}</p>
+        </a>
+        <div class="entry-meta">
+          <span>{formatDate(post.data.date)}</span>
+          <span>{readingTime(post.body)} 分钟阅读</span>
+        </div>
+      </li>
+    ))}
+  </ul>
+
+  <nav class="pagination" aria-label="分页">
+    {newer ? <a href={newer}>« 上一页</a> : <span></span>}
+    {older ? <a href={older}>下一页 »</a> : <span></span>}
+  </nav>
+</BaseLayout>

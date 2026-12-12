@@ -188,6 +188,11 @@ html[data-theme="dark"] .icon-moon { display: none; }
   color: var(--muted);
   font-size: 15px;
   line-height: 1.75;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }
 .entry-meta {
   margin: 14px 0 0;

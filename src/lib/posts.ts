@@ -31,6 +31,12 @@ export function formatDateShort(date: Date): string {
   return formatDate(date);
 }
 
+export function getUpdated(post: Post): Date | null {
+  const updated = post.data.updated;
+  if (!updated || updated.getTime() === post.data.date.getTime()) return null;
+  return updated;
+}
+
 export function readingTime(text: string | undefined): number {
   if (!text) return 1;
   const cjk = (text.match(/[\u4e00-\u9fff]/g) || []).length;
@@ -52,7 +58,11 @@ export function excerptFromBody(body: string | undefined, len = 220): string {
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/<[^>]+>/g, ' ')
     .replace(/^#{1,6}\s+/gm, '')
-    .replace(/[*_~>#-]+/g, ' ')
+    .replace(/^\s*[-*+]\s+/gm, '')
+    .replace(/^\s*\d+\.\s+/gm, '')
+    .replace(/^\s*>\s?/gm, '')
+    .replace(/^\s*([-*_=])\1{2,}\s*$/gm, ' ')
+    .replace(/[*_~`]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
   return text.length > len ? text.slice(0, len).trimEnd() + '...' : text;
